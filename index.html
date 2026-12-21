@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>同じ数字が、違って見える。| 就活データ体験ラボ</title>
+<style>
+  :root {
+    --bg: #f3f6fa;
+    --surface: #ffffff;
+    --surface-sub: #eef2f7;
+    --ink: #152033;
+    --ink-sub: #526076;
+    --line: #d6dde8;
+    --blue: #2563eb;
+    --blue-soft: #e8f0fe;
+    --coral: #e11d48;
+    --coral-soft: #ffe8ee;
+    --teal: #0f766e;
+    --teal-soft: #e6f6f4;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --purple: #6d28d9;
+    --purple-soft: #f3e8ff;
+    --radius: 16px;
+    --shadow: 0 8px 28px rgba(15, 23, 42, 0.07);
+    --font: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select { font-family: inherit; font-size: inherit; }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+  }
+
+  .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 11px; color: var(--ink-sub); }
+
+  .step-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .step-tab {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-sub);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .step-tab:hover { border-color: var(--blue); color: var(--blue); }
+  .step-tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  .tally-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-sub);
+    color: var(--ink);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tally-btn:hover { background: #e1e8f0; }
+
+  /* Layout */
+  main {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 22px 20px 64px;
+  }
+
+  .screen { display: none; animation: fadeIn 0.25s ease; }
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+  }
+
+  .kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .kicker.coral { color: var(--coral); background: var(--coral-soft); }
+  .kicker.teal { color: var(--teal); background: var(--teal-soft); }
+  .kicker.purple { color: var(--purple); background: var(--purple-soft); }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+  h2 { margin: 0 0 8px; font-size: clamp(21px, 2.7vw, 27px); letter-spacing: -0.02em; }
+  h3 { margin: 0 0 10px; font-size: 17px; }
+
+  .lead { color: var(--ink-sub); font-size: 15px; margin: 0 0 18px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-dark { background: var(--ink); color: #fff; }
+  .btn-dark:hover { background: #26354d; }
+  .btn-coral { background: var(--coral); color: #fff; }
+  .btn-coral:hover { background: #be123c; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover { background: #115e59; }
+  .btn-ghost { background: var(--surface-sub); color: var(--ink); border: 1px solid var(--line); }
+  .btn-ghost:hover { background: #e2e8f0; }
+
+  .footer-nav {
+    margin-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Intro Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 28px;
+    align-items: center;
+    padding: 34px;
+  }
+  .hero-flow { display: grid; gap: 11px; }
+  .flow-item {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    background: var(--surface-sub);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+  }
+  .flow-item:hover { border-color: var(--blue); transform: translateX(2px); }
+  .flow-num {
+    flex: 0 0 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+  }
+  .flow-item strong { display: block; font-size: 15px; }
+  .flow-item span { color: var(--ink-sub); font-size: 13px; }
+  .disclaimer { margin-top: 12px; font-size: 12px; color: var(--ink-sub); }
+
+  /* Common pills & badges */
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-sub);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .pill-btn:hover { border-color: var(--blue); }
+  .pill-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  .badge-amber {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .badge-teal {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+  }
+
+  /* Step 1: Flash Challenge */
+  .flash-stage {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fcfdff;
+    padding: 18px;
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .timer-bar-wrap {
+    height: 8px;
+    background: var(--surface-sub);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .timer-bar { height: 100%; width: 100%; background: var(--coral); transition: width 0.08s linear; }
+  .flash-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-sub);
+    margin-bottom: 6px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .flash-cover {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: rgba(21, 32, 51, 0.94);
+    color: #fff;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px;
+    gap: 14px;
+    z-index: 5;
+  }
+  .flash-cover.show { display: flex; }
+  .flash-cover p { margin: 0; color: #cbd5e1; max-width: 520px; }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .choice-btn {
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 13px 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .choice-btn:hover { border-color: var(--blue); background: var(--blue-soft); }
+  .choice-btn.selected { border-color: var(--blue); background: var(--blue); color: #fff; }
+  .choice-btn.correct { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
+
+  .reveal-box {
+    margin-top: 16px;
+    border-radius: 14px;
+    padding: 18px 20px;
+    background: var(--teal-soft);
+    border: 1px solid #99d8d0;
+    display: none;
+  }
+  .reveal-box.show { display: block; animation: fadeIn 0.25s ease; }
+
+  .reaction-banner {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .reaction-banner.tricked { background: var(--coral-soft); color: var(--coral); }
+  .reaction-banner.sharp { background: #fff; color: var(--teal); border: 1px solid #99d8d0; }
+
+  .stat-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0 8px; }
+  .stat-chip {
+    background: #fff;
+    border: 1px solid #b8e3dd;
+    border-radius: 12px;
+    padding: 10px 14px;
+    min-width: 165px;
+  }
+  .stat-chip .label { font-size: 12px; color: var(--ink-sub); font-weight: 700; }
+  .stat-chip .val { font-size: 20px; font-weight: 800; color: var(--ink); }
+  .stat-chip.warn .val { color: var(--coral); }
+  .stat-chip.ok .val { color: var(--teal); }
+
+  /* Step 2: Builder */
+  .mission-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 11px 15px;
+    border-radius: 12px;
+    background: var(--blue-soft);
+    border: 1px solid #bfdbfe;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .mission-bar.done {
+    background: var(--teal-soft);
+    border-color: #99d8d0;
+    color: var(--teal);
+  }
+
+  .builder-grid {
+    display: grid;
+    grid-template-columns: 345px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .control-panel {
+    background: var(--surface-sub);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    display: grid;
+    gap: 13px;
+  }
+  .field-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .data-inputs { display: grid; gap: 7px; }
+  .data-row { display: grid; grid-template-columns: 1fr 90px; gap: 8px; }
+  .data-row input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .mode-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode-btn {
+    padding: 10px;
+    border-radius: 10px;
+    border: 2px solid var(--line);
+    background: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .mode-btn.active-honest { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
+  .mode-btn.active-distort { border-color: var(--coral); background: var(--coral-soft); color: var(--coral); }
+
+  input[type="range"] { width: 100%; accent-color: var(--coral); height: 8px; cursor: pointer; }
+
+  .chart-panel {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    padding: 18px;
+  }
+  .headline-preview {
+    margin: 12px 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border-left: 5px solid var(--teal);
+    background: var(--teal-soft);
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .headline-preview.distorted { border-left-color: var(--coral); background: var(--coral-soft); }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .compare-box { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fcfdff; }
+  .compare-box-title { font-size: 12px; font-weight: 800; margin-bottom: 4px; text-align: center; }
+
+  .impact-meter {
+    margin-top: 12px;
+    background: var(--surface-sub);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Step 3: Non-axis Traps (3 sub-tabs) */
+  .trap-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .trap-tab {
+    border: 2px solid var(--line);
+    background: var(--surface-sub);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .trap-tab:hover { border-color: var(--blue); }
+  .trap-tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .trap-tab .t-num { font-size: 11px; font-weight: 800; opacity: 0.78; display: block; }
+  .trap-tab .t-title { font-size: 15px; font-weight: 800; display: block; margin-top: 2px; }
+  .trap-tab .t-sub { font-size: 12px; opacity: 0.82; display: block; margin-top: 2px; }
+
+  .trap-panel { display: none; animation: fadeIn 0.2s ease; }
+  .trap-panel.active { display: block; }
+
+  .def-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .company-card {
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    background: #fcfdff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .company-card.highlight { border-color: var(--teal); background: var(--teal-soft); }
+  .big-pct { font-size: 44px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.05; }
+
+  .people-dots {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .p-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: #94a3b8;
+    transition: all 0.2s ease;
+  }
+  .p-dot.on-a { background: var(--blue); color: #fff; }
+  .p-dot.on-b { background: var(--teal); color: #fff; }
+
+  .slider-panel {
+    margin-top: 16px;
+    background: var(--surface-sub);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .threshold-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-sub);
+    margin-top: 6px;
+  }
+
+  /* Trap 2: Mean vs Median */
+  .mm-top-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .mm-stat {
+    border-radius: 14px;
+    padding: 14px 16px;
+    border: 2px solid var(--line);
+    background: #fcfdff;
+  }
+  .mm-stat.mean { border-color: #f9b4c4; background: var(--coral-soft); }
+  .mm-stat.median { border-color: #99d8d0; background: var(--teal-soft); }
+  .mm-stat .lbl { font-size: 12px; font-weight: 800; color: var(--ink-sub); }
+  .mm-stat .num { font-size: 30px; font-weight: 900; line-height: 1.15; margin-top: 4px; }
+
+  /* Trap 3: Cherry-picking Period */
+  .period-banner {
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    font-weight: 800;
+    font-size: 17px;
+    border-left: 6px solid var(--coral);
+    background: var(--coral-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .period-banner.neutral { border-left-color: var(--teal); background: var(--teal-soft); }
+  .period-banner.drop { border-left-color: var(--purple); background: var(--purple-soft); }
+
+  .period-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  /* Step 4: Summary */
+  .takeaway-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0 20px; }
+  .takeaway-card { border-radius: 14px; padding: 18px; border: 2px solid var(--line); }
+  .takeaway-card.bad { background: var(--coral-soft); border-color: #f9b4c4; }
+  .takeaway-card.good { background: var(--teal-soft); border-color: #99d8d0; }
+
+  .checkpoint-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .checkpoint-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px; background: var(--surface-sub); }
+  .checkpoint-item strong { font-size: 15px; display: block; margin-bottom: 6px; }
+
+  /* Staff Tally Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    display: none;
+    z-index: 40;
+  }
+  .drawer-backdrop.show { display: block; }
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 92vw);
+    background: #fff;
+    border-left: 1px solid var(--line);
+    box-shadow: -8px 0 32px rgba(15, 23, 42, 0.14);
+    padding: 20px;
+    z-index: 50;
+    transform: translateX(100%);
+    transition: transform 0.2s ease;
+    overflow-y: auto;
+  }
+  .drawer.show { transform: translateX(0); }
+  .tally-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tally-ctrl { display: flex; align-items: center; gap: 8px; }
+  .mini-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-sub);
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tally-memo {
+    width: 100%;
+    min-height: 110px;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  @media (max-width: 880px) {
+    .hero, .builder-grid, .compare-grid, .def-grid, .trap-tabs, .mm-top-stats, .period-controls, .takeaway-compare, .checkpoint-grid {
+      grid-template-columns: 1fr;
+    }
+    .choice-grid { grid-template-columns: 1fr 1fr; }
+    .hero { padding: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand" onclick="goStep('intro')">
+      <div class="brand-badge">2</div>
+      <div>
+        <div class="brand-title">同じ数字が、違って見える。</div>
+        <div class="brand-sub">科学技術コミュニケーション入門｜2班 体験アプリ</div>
+      </div>
+    </div>
+
+    <nav class="step-nav" aria-label="体験ステップ">
+      <button class="step-tab" data-step="flash" onclick="goStep('flash')">1. 3秒チェック</button>
+      <button class="step-tab" data-step="builder" onclick="goStep('builder')">2. 自分で歪める</button>
+      <button class="step-tab" data-step="traps" onclick="goStep('traps')">3. 軸以外のワナ(3選)</button>
+      <button class="step-tab" data-step="summary" onclick="goStep('summary')">4. まとめ</button>
+    </nav>
+
+    <div>
+      <button class="tally-btn" onclick="toggleDrawer(true)">記録メモ</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- INTRO -->
+  <section id="screen-intro" class="screen active">
+    <div class="card hero">
+      <div>
+        <span class="kicker">就活データ 体験ラボ（所要時間 2〜3分）</span>
+        <h1>同じ数字なのに、<br>印象が真逆になる？</h1>
+        <p class="lead">
+          就活で企業の平均年収・売上高・育休取得率を見るとき、つい「パッと見」で判断していませんか？<br>
+          <strong>正しいデータでも、制作者の意図がグラフに載ることがある</strong>——4つのミニ体験で体感してみよう！
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="goStep('flash'); startFlashIfReady();">体験をはじめる →</button>
+          <button class="btn btn-ghost" onclick="goStep('traps')">軸以外のワナ（育休・年収・期間）へ</button>
+        </div>
+        <p class="disclaimer">※ このアプリ内の企業名・数値はすべて体験用に作成した架空のデータです。</p>
+      </div>
+
+      <div class="hero-flow">
+        <div class="flow-item" onclick="goStep('flash'); startFlashIfReady();">
+          <div class="flow-num">1</div>
+          <div>
+            <strong>3秒チェック（直感テスト）</strong>
+            <span>3秒だけグラフを見て回答 → 縦軸が 0 まで伸びる瞬間を見る</span>
+          </div>
+        </div>
+        <div class="flow-item" onclick="goStep('builder')">
+          <div class="flow-num">2</div>
+          <div>
+            <strong>自分で歪める（広報担当ミッション）</strong>
+            <span>同じデータのまま「見た目の差」を3倍以上に誇張してみよう</span>
+          </div>
+        </div>
+        <div class="flow-item" onclick="goStep('traps')">
+          <div class="flow-num">3</div>
+          <div>
+            <strong>軸以外のワナ 3選（育休・平均年収・期間）</strong>
+            <span>縦軸が 0 でも起きる「定義・外れ値・切り取り期間」のトリック</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 1: FLASH CHALLENGE -->
+  <section id="screen-flash" class="screen">
+    <div class="card">
+      <span class="kicker coral">STEP 1｜数秒だけ見て判断してみよう</span>
+      <h2>就活サイトを「流し見」したら、どう見える？</h2>
+      <p class="lead" style="margin-bottom:14px;">
+        下のグラフは<strong>3秒間だけ</strong>表示されます。第一印象で直感的に答えてみてください。
+      </p>
+
+      <div class="pill-row">
+        <button class="pill-btn active" id="qbtn-salary" onclick="selectFlashQuestion('salary')">問題A：平均年収の比較</button>
+        <button class="pill-btn" id="qbtn-sales" onclick="selectFlashQuestion('sales')">問題B：売上高の推移</button>
+        <button class="pill-btn" onclick="startFlash()" style="margin-left:auto;">▶ もう一度3秒表示する</button>
+        <button class="pill-btn" onclick="skipFlashToAnswer()">すぐ答える</button>
+      </div>
+
+      <div class="flash-stage">
+        <div>
+          <div class="flash-status">
+            <span id="flash-q-label">問題A：アオバテック vs ミドリシステムズ（平均年収）</span>
+            <span id="flash-timer-text">準備OK —「3秒間表示する」を押してください</span>
+          </div>
+          <div class="timer-bar-wrap">
+            <div class="timer-bar" id="flash-timer-bar" style="width:100%;"></div>
+          </div>
+          <div id="flash-chart-wrap" style="width:100%; height:285px;"></div>
+        </div>
+
+        <div class="flash-cover" id="flash-cover">
+          <h3 id="flash-cover-title" style="font-size:24px; margin:0;">準備はいいですか？</h3>
+          <p id="flash-cover-desc">グラフが3秒間だけ出ます。第一印象でつかんでみてください。</p>
+          <button class="btn btn-primary" id="flash-start-btn" onclick="startFlash()">3秒間表示する</button>
+        </div>
+      </div>
+
+      <div id="flash-question-area" style="margin-top:16px; display:none;">
+        <h3 id="flash-prompt">Q. 第一印象では、アオバテックの平均年収はミドリシステムズの何倍くらいに見えましたか？</h3>
+        <div class="choice-grid" id="flash-choices"></div>
+      </div>
+
+      <div class="reveal-box" id="flash-reveal">
+        <div id="flash-reaction" class="reaction-banner tricked">見事に目の錯覚に引っかかりました！</div>
+        <h3 style="color:var(--teal); margin-bottom:4px;">種明かし：縦軸を「0」まで伸ばしてみると…</h3>
+        <div class="stat-row" id="flash-stats"></div>
+        <p id="flash-explanation" style="margin:6px 0 0; font-size:15px;"></p>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-teal" id="flash-toggle-axis-btn" onclick="toggleFlashAxis()">縦軸を誇張に戻して見比べる</button>
+          <button class="btn btn-ghost" onclick="selectFlashQuestion(currentFlashQ === 'salary' ? 'sales' : 'salary')">もう1問試す</button>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-ghost" onclick="goStep('intro')">← 最初へ</button>
+        <button class="btn btn-primary" onclick="goStep('builder')">次へ：自分でグラフを歪めてみる →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: INTERACTIVE GRAPH BUILDER -->
+  <section id="screen-builder" class="screen">
+    <div class="card">
+      <span class="kicker">STEP 2｜グラフ変換メーカー</span>
+      <h2>あなたが広報担当なら、同じ数字をどう見せる？</h2>
+      <p class="lead" style="margin-bottom:14px;">
+        数値を変えるかプリセットを選び、<strong>「大きく見せたい」や縦軸スライダー</strong>を動かしてみてください。元の数字は一切変わりません。
+      </p>
+
+      <div class="mission-bar" id="builder-mission-bar">
+        <span>🎯 ミニミッション：元の数字を変えずに、画面上の「見た目の長さ比」を <strong>3.0倍以上</strong> にしてみよう！</span>
+        <span id="builder-mission-status" class="badge-amber">未達成（現在 1.04倍）</span>
+      </div>
+
+      <div class="builder-grid">
+        <div class="control-panel">
+          <div class="field-group">
+            <label><span>① 題材（プリセット）</span></label>
+            <div class="pill-row" style="margin-bottom:0;">
+              <button class="pill-btn active" id="preset-salary" onclick="applyPreset('salary')">平均年収</button>
+              <button class="pill-btn" id="preset-sales" onclick="applyPreset('sales')">売上高</button>
+              <button class="pill-btn" id="preset-retention" onclick="applyPreset('retention')">3年定着率</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label><span>② グラフの数字（自由に変更OK）</span><span id="builder-unit-label" style="color:var(--ink-sub);">単位：万円</span></label>
+            <div class="data-inputs" id="builder-data-inputs"></div>
+          </div>
+
+          <div class="field-group">
+            <label><span>③ 制作者の意図を選ぶ</span></label>
+            <div class="mode-btns">
+              <button class="mode-btn active-honest" id="mode-honest" onclick="setBuilderMode('honest')">そのまま見せる<br><span style="font-size:11px; font-weight:600;">縦軸 0 スタート</span></button>
+              <button class="mode-btn" id="mode-distort" onclick="setBuilderMode('distort')">大きく見せたい<br><span style="font-size:11px; font-weight:600;">縦軸を途中から切る</span></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>
+              <span>④ 縦軸のスタート値（手動）</span>
+              <span id="ymin-display" style="color:var(--coral);">0</span>
+            </label>
+            <input type="range" id="ymin-slider" min="0" max="500" step="1" value="0" oninput="onYminSlider(this.value)" />
+          </div>
+
+          <div class="field-group">
+            <label><span>⑤ グラフの種類・表示</span></label>
+            <div class="pill-row" style="margin-bottom:0;">
+              <button class="pill-btn active" id="ctype-bar" onclick="setChartType('bar')">棒グラフ</button>
+              <button class="pill-btn" id="ctype-line" onclick="setChartType('line')">折れ線</button>
+              <button class="pill-btn" id="compare-toggle" onclick="toggleCompareMode()">並列比較：OFF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong id="builder-chart-title" style="font-size:18px;">新卒・社員の平均年収（比較）</strong>
+            <span class="badge-amber">⚠ 元の数字は変更なし（同一データ）</span>
+          </div>
+
+          <div class="headline-preview" id="builder-headline">
+            見出し例：各社の差はわずか。ほぼ同水準の推移です。
+          </div>
+
+          <div id="builder-single-wrap" style="width:100%; height:300px;"></div>
+
+          <div id="builder-compare-wrap" class="compare-grid" style="display:none;">
+            <div class="compare-box">
+              <div class="compare-box-title" style="color:var(--teal);">そのまま（縦軸 0〜）</div>
+              <div id="builder-comp-honest" style="width:100%; height:245px;"></div>
+            </div>
+            <div class="compare-box">
+              <div class="compare-box-title" style="color:var(--coral);" id="comp-distort-title">意図あり（縦軸カット）</div>
+              <div id="builder-comp-distort" style="width:100%; height:245px;"></div>
+            </div>
+          </div>
+
+          <div class="impact-meter">
+            <div>
+              <div style="font-size:12px; color:var(--ink-sub); font-weight:700;">最小値と最大値の「実際の差」</div>
+              <div style="font-size:20px; font-weight:900; color:var(--teal);" id="metric-actual">1.04倍</div>
+            </div>
+            <div style="font-size:20px; color:var(--ink-sub);">vs</div>
+            <div>
+              <div style="font-size:12px; color:var(--ink-sub); font-weight:700;">画面上の「見た目の長さ比」</div>
+              <div style="font-size:20px; font-weight:900; color:var(--coral);" id="metric-visual">1.04倍</div>
+            </div>
+            <div style="font-size:13px; color:var(--ink-sub); max-width:290px;" id="metric-comment">
+              縦軸が0から始まっているため、実際の差がそのまま高さに反映されています。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-ghost" onclick="goStep('flash')">← 3秒チェックへ戻る</button>
+        <button class="btn btn-primary" onclick="goStep('traps')">次へ：縦軸が0でも起きる「軸以外のワナ」 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: NON-AXIS TRAPS (3 MINI-LABS) -->
+  <section id="screen-traps" class="screen">
+    <div class="card">
+      <span class="kicker coral">STEP 3｜縦軸が「0」でも騙される！軸以外のワナ 3選</span>
+      <h2>グラフの軸は正しい。それでも印象が真逆になる3つの理由</h2>
+      <p class="lead" style="margin-bottom:14px;">
+        下の3つのタブを順番に体験してみてください。どれも<strong>就活資料で本当によく見かけるパターン</strong>です。
+      </p>
+
+      <div class="trap-tabs">
+        <button class="trap-tab active" id="ttab-leave" onclick="switchTrap('leave')">
+          <span class="t-num">ワナ ①｜定義の選び方</span>
+          <span class="t-title">育休取得率 92% の裏側</span>
+          <span class="t-sub">「1日取得」でもカウント？</span>
+        </button>
+        <button class="trap-tab" id="ttab-mean" onclick="switchTrap('mean')">
+          <span class="t-num">ワナ ②｜平均値 vs 中央値</span>
+          <span class="t-title">平均年収 700万円 の謎</span>
+          <span class="t-sub">社長1人の給料を動かすと…</span>
+        </button>
+        <button class="trap-tab" id="ttab-period" onclick="switchTrap('period')">
+          <span class="t-num">ワナ ③｜切り取る期間</span>
+          <span class="t-title">売上1.8倍の急成長！？</span>
+          <span class="t-sub">3年間 → 10年間へ広げてみる</span>
+        </button>
+      </div>
+
+      <!-- TRAP 1: PARENTAL LEAVE -->
+      <div id="trap-leave" class="trap-panel active">
+        <div class="def-grid">
+          <div class="company-card" id="leave-card-a">
+            <strong style="font-size:17px;">A社（男性育休取得率）</strong>
+            <div class="big-pct" style="color:var(--blue);" id="leave-pct-a">92%</div>
+            <div style="font-size:13px; color:var(--ink-sub);" id="leave-note-a">※「1日以上取得」で計算した割合</div>
+            <div style="height:18px; background:var(--surface-sub); border-radius:999px; overflow:hidden;">
+              <div id="leave-bar-a" style="height:100%; width:92%; background:var(--blue); transition:width 0.25s ease;"></div>
+            </div>
+            <div class="people-dots" id="leave-dots-a" aria-label="A社10人中の該当人数"></div>
+          </div>
+
+          <div class="company-card" id="leave-card-b">
+            <strong style="font-size:17px;">B社（男性育休取得率）</strong>
+            <div class="big-pct" style="color:var(--teal);" id="leave-pct-b">68%</div>
+            <div style="font-size:13px; color:var(--ink-sub);" id="leave-note-b">※「1日以上取得」で計算した割合</div>
+            <div style="height:18px; background:var(--surface-sub); border-radius:999px; overflow:hidden;">
+              <div id="leave-bar-b" style="height:100%; width:68%; background:var(--teal); transition:width 0.25s ease;"></div>
+            </div>
+            <div class="people-dots" id="leave-dots-b" aria-label="B社10人中の該当人数"></div>
+          </div>
+        </div>
+
+        <div id="leave-quiz-area" style="margin-top:16px;">
+          <h3>Q. パッと見たとき、子育てと両立しやすそうなのはどっち？</h3>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-ghost" onclick="answerLeave('A社（92%）')">A社（92%）</button>
+            <button class="btn btn-ghost" onclick="answerLeave('B社（68%）')">B社（68%）</button>
+            <button class="btn btn-ghost" onclick="answerLeave('まだ分からない')">まだ分からない</button>
+          </div>
+        </div>
+
+        <div class="slider-panel" id="leave-reveal-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+            <h3 style="margin:0;">種明かし：「最低何日以上の取得」を条件にしてみる？</h3>
+            <span class="badge-amber" id="leave-threshold-badge">条件：1日以上取得</span>
+          </div>
+          <p style="margin:0 0 12px; font-size:14px; color:var(--ink-sub);">
+            A社は「1日でも取ればカウント」が多く平均 <strong>2.5日</strong>、B社はまとまった取得が多く平均 <strong>45日</strong> の架空例です。<br>
+            スライダーを右へ動かすと、<strong>同じ社員データのまま順位が逆転</strong>します！
+          </p>
+          <input type="range" id="leave-slider" min="0" max="4" step="1" value="0" oninput="updateLeaveThreshold(this.value)" />
+          <div class="threshold-ticks">
+            <span>1日以上</span><span>5日以上</span><span>14日以上</span><span>30日以上</span><span>90日以上</span>
+          </div>
+          <div id="leave-dynamic-msg" style="margin-top:12px; padding:12px 14px; border-radius:10px; background:#fff; border:1px solid var(--line); font-weight:700; font-size:14px;"></div>
+          <div style="margin-top:12px; text-align:right;">
+            <button class="btn btn-primary" onclick="switchTrap('mean')">次のワナ②（平均年収700万円）へ →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRAP 2: MEAN VS MEDIAN -->
+      <div id="trap-mean" class="trap-panel">
+        <div style="margin-bottom:14px;">
+          <span class="badge-amber">架空スタートアップ：ミライソフト（社員10名）の求人ページ</span>
+          <h3 style="font-size:21px; margin:8px 0 4px;">「当社の平均年収は <span style="color:var(--coral);">700万円</span> です！」</h3>
+          <p style="margin:0; font-size:14px; color:var(--ink-sub);">
+            縦軸も 0 からスタートしていて計算も100%正確。では、社員10人の中身を見てみよう。
+          </p>
+        </div>
+
+        <div id="mean-quiz-area" class="slider-panel" style="margin-top:0;">
+          <h3>Q. 社員10人のうち、年収700万円以上をもらっている人は何人いると思う？</h3>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-ghost" onclick="answerMean('5人くらい（半分）')">5人くらい（半分）</button>
+            <button class="btn btn-ghost" onclick="answerMean('3人くらい')">3人くらい</button>
+            <button class="btn btn-ghost" onclick="answerMean('実は1人だけ')">実は1人だけ</button>
+          </div>
+        </div>
+
+        <div id="mean-lab-area" style="display:none;">
+          <div class="mm-top-stats">
+            <div class="mm-stat mean">
+              <div class="lbl">平均年収（全員の合計÷10）</div>
+              <div class="num" style="color:var(--coral);" id="mm-mean-val">700万円</div>
+            </div>
+            <div class="mm-stat median">
+              <div class="lbl">中央値（ちょうど真ん中の人）</div>
+              <div class="num" style="color:var(--teal);" id="mm-median-val">500万円</div>
+            </div>
+            <div class="mm-stat">
+              <div class="lbl">平均以上をもらっている人数</div>
+              <div class="num" id="mm-above-val">1人 / 10人</div>
+            </div>
+          </div>
+
+          <div class="chart-panel" style="padding:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <strong style="font-size:14px;">社員10人の年収内訳（赤い点線＝平均／緑の点線＝中央値）</strong>
+              <span class="badge-teal">社員1〜9の給料は1円も変わりません</span>
+            </div>
+            <div id="mm-chart-wrap" style="width:100%; height:265px;"></div>
+          </div>
+
+          <div class="slider-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+              <strong style="font-size:15px;">社長（1人）の年収をスライダーで動かしてみよう！</strong>
+              <span class="badge-amber" id="boss-salary-badge">社長の年収：2,500万円</span>
+            </div>
+            <input type="range" id="boss-slider" min="550" max="5000" step="50" value="2500" oninput="updateBossSalary(this.value)" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+              <button class="pill-btn" onclick="setBossSalary(550)">社長も550万円にする</button>
+              <button class="pill-btn" onclick="setBossSalary(2500)">2,500万円（初期）</button>
+              <button class="pill-btn" onclick="setBossSalary(5000)">社長だけ5,000万円！</button>
+            </div>
+            <p id="mm-explain" style="margin:12px 0 0; font-size:14px; font-weight:700;"></p>
+            <div style="margin-top:12px; text-align:right;">
+              <button class="btn btn-primary" onclick="switchTrap('period')">次のワナ③（切り取る期間）へ →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRAP 3: CHERRY-PICKING PERIOD -->
+      <div id="trap-period" class="trap-panel">
+        <div class="period-banner" id="period-headline-banner">
+          <span id="period-headline-text">見出し：「直近3年で売上 1.8倍！圧倒的なV字急成長！」</span>
+          <span class="badge-amber" id="period-range-badge">表示中：2023〜2026年（3年間）</span>
+        </div>
+
+        <div class="chart-panel" style="padding:14px;">
+          <div id="period-chart-wrap" style="width:100%; height:270px;"></div>
+        </div>
+
+        <div id="period-quiz-area" class="slider-panel">
+          <h3>Q. このグラフを見たとき、ハコダテクラウドの売上は「10年で見ても右肩上がり」だと思う？</h3>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-ghost" onclick="answerPeriod('ずっと伸びていると思う')">ずっと伸びていると思う</button>
+            <button class="btn btn-ghost" onclick="answerPeriod('実は落ちたあとの回復かも')">実は落ちたあとの回復かも</button>
+            <button class="btn btn-ghost" onclick="answerPeriod('このグラフだけでは分からない')">このグラフだけでは分からない</button>
+          </div>
+        </div>
+
+        <div id="period-lab-area" class="slider-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <h3 style="margin:0;">種明かし：10年間（2016〜2026年）の全体を見てみよう！</h3>
+            <div class="pill-row" style="margin:0;">
+              <button class="pill-btn" id="pp-full" onclick="setPeriodWindow(0, 10)">全期間（10年）</button>
+              <button class="pill-btn active" id="pp-boom" onclick="setPeriodWindow(7, 10)">都合よく切り取り（+80%）</button>
+              <button class="pill-btn" id="pp-drop" onclick="setPeriodWindow(1, 7)">最悪期を切り取り（-50%）</button>
+            </div>
+          </div>
+
+          <p style="margin:0 0 10px; font-size:14px; color:var(--ink-sub);">
+            同じ10年間の売上データでも、<strong>どこからどこまでを切り取るか</strong>で「急成長企業」にも「売上半減企業」にも見せられます。
+          </p>
+
+          <div class="period-controls">
+            <div>
+              <label style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+                <span>開始年（どこから見せる？）</span>
+                <span id="p-start-label" style="color:var(--coral);">2023年</span>
+              </label>
+              <input type="range" id="p-start-slider" min="0" max="9" step="1" value="7" oninput="onPeriodSlider()" />
+            </div>
+            <div>
+              <label style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+                <span>終了年（どこまで見せる？）</span>
+                <span id="p-end-label" style="color:var(--coral);">2026年</span>
+              </label>
+              <input type="range" id="p-end-slider" min="1" max="10" step="1" value="10" oninput="onPeriodSlider()" />
+            </div>
+          </div>
+
+          <div id="period-dynamic-msg" style="margin-top:12px; padding:12px 14px; border-radius:10px; background:#fff; border:1px solid var(--line); font-weight:700; font-size:14px;"></div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-ghost" onclick="goStep('builder')">← グラフ変換へ戻る</button>
+        <button class="btn btn-primary" onclick="goStep('summary')">次へ：まとめ（持ち帰る3つの視点） →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: SUMMARY -->
+  <section id="screen-summary" class="screen">
+    <div class="card">
+      <span class="kicker teal">STEP 4｜持ち帰ってほしいこと</span>
+      <h2>数字はウソじゃない。確認する場所を3つだけ覚えて帰ろう。</h2>
+
+      <div class="takeaway-compare">
+        <div class="takeaway-card bad">
+          <div style="font-size:13px; font-weight:800; color:var(--coral); margin-bottom:6px;">✕ 避けたい誤解</div>
+          <strong style="font-size:18px;">「グラフや統計は操作できるから、企業の数字は信用できない。」</strong>
+          <p style="margin:8px 0 0; font-size:14px; color:var(--ink-sub);">
+            データ自体がウソとは限りません。制作者も「伝えたい特徴を目立たせる」ために軸・定義・期間を選んでいます。
+          </p>
+        </div>
+        <div class="takeaway-card good">
+          <div style="font-size:13px; font-weight:800; color:var(--teal); margin-bottom:6px;">○ 持ち帰りたい視点</div>
+          <strong style="font-size:18px;">「正しいデータでも、制作者の意図がグラフに載ることがある。」</strong>
+          <p style="margin:8px 0 0; font-size:14px; color:var(--ink-sub);">
+            数字を疑うのではなく、下の3点をパッと確認するだけで正しく読み解けるようになります。
+          </p>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom:10px;">就活でデータを見るときの「3秒チェック」</h3>
+      <div class="checkpoint-grid">
+        <div class="checkpoint-item">
+          <strong>① 縦軸と目盛り</strong>
+          <span style="color:var(--ink-sub); font-size:14px;">
+            「0から始まっているか？」「途中を切り取って差を大きく見せていないか？」を見る。
+          </span>
+        </div>
+        <div class="checkpoint-item">
+          <strong>② 定義と平均／中央値</strong>
+          <span style="color:var(--ink-sub); font-size:14px;">
+            「育休なら平均何日か？」「平均年収は一部の外れ値に引っ張られていないか？」を確認する。
+          </span>
+        </div>
+        <div class="checkpoint-item">
+          <strong>③ 切り取った期間・範囲</strong>
+          <span style="color:var(--ink-sub); font-size:14px;">
+            「一番低い年をスタートにしていないか？」「もっと長い期間だとどう見えるか？」を想像する。
+          </span>
+        </div>
+      </div>
+
+      <div style="margin-top:18px; padding:14px 16px; border-radius:12px; background:var(--surface-sub); border:1px solid var(--line); font-size:14px;">
+        <strong>今回のあなたの体験ログ：</strong><span id="visitor-log-text">まだ回答記録はありません。</span>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-ghost" onclick="goStep('traps')">← 軸以外のワナへ戻る</button>
+        <button class="btn btn-dark" onclick="resetVisitorSession()">最初からやり直す（次の来場者へ）</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Staff Tally Drawer -->
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+<aside class="drawer" id="drawer" aria-label="記録係メモ">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <h3 style="margin:0;">当日記録メモ（係用）</h3>
+    <button class="mini-btn" onclick="toggleDrawer(false)">×</button>
+  </div>
+  <p style="font-size:12px; color:var(--ink-sub); margin-top:0;">
+    ※ ブラウザ内（localStorage）に自動保存されます。企画書④の記録用に使えます。
+  </p>
+
+  <div class="tally-row">
+    <span>立ち止まり・体験人数</span>
+    <div class="tally-ctrl">
+      <button class="mini-btn" onclick="adjTally('visitors', -1)">-</button>
+      <strong id="t-visitors" style="min-width:26px; text-align:center;">0</strong>
+      <button class="mini-btn" onclick="adjTally('visitors', 1)">+</button>
+    </div>
+  </div>
+  <div class="tally-row">
+    <span>「違って見えた」と反応</span>
+    <div class="tally-ctrl">
+      <button class="mini-btn" onclick="adjTally('surprised', -1)">-</button>
+      <strong id="t-surprised" style="min-width:26px; text-align:center;">0</strong>
+      <button class="mini-btn" onclick="adjTally('surprised', 1)">+</button>
+    </div>
+  </div>
+  <div class="tally-row">
+    <span>「確認ポイント」に言及</span>
+    <div class="tally-ctrl">
+      <button class="mini-btn" onclick="adjTally('noticed', -1)">-</button>
+      <strong id="t-noticed" style="min-width:26px; text-align:center;">0</strong>
+      <button class="mini-btn" onclick="adjTally('noticed', 1)">+</button>
+    </div>
+  </div>
+
+  <div style="margin-top:12px;">
+    <label for="tally-memo" style="font-size:13px; font-weight:700;">来場者の言葉・誤解メモ</label>
+    <textarea id="tally-memo" class="tally-memo" placeholder="例：「社長の給料で平均がこんなに動くとは」「3年だけ切り取ると全然違う」など" oninput="saveTally()"></textarea>
+  </div>
+
+  <button class="btn btn-ghost" style="width:100%; margin-top:12px; min-height:40px; font-size:13px;" onclick="resetTally()">記録をすべて0にリセット</button>
+</aside>
+
+<script>
+  /* -----------------------------
+     Navigation & Visitor Log
+  ----------------------------- */
+  let visitorLog = {
+    flashAnswer: null,
+    flashQ: null,
+    leaveAnswer: null,
+    meanAnswer: null,
+    periodAnswer: null,
+  };
+
+  function goStep(stepId) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    document.getElementById('screen-' + stepId).classList.add('active');
+    document.querySelectorAll('.step-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.step === stepId);
+    });
+    if (stepId === 'builder') renderBuilder();
+    if (stepId === 'traps') {
+      renderLeaveDots(parseInt(document.getElementById('leave-slider').value || '0', 10));
+      renderMeanChart();
+      renderPeriodChart();
+    }
+    if (stepId === 'summary') updateVisitorSummary();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetVisitorSession() {
+    visitorLog = { flashAnswer: null, flashQ: null, leaveAnswer: null, meanAnswer: null, periodAnswer: null };
+    selectFlashQuestion('salary');
+    leaveSliderReset();
+    meanLabReset();
+    periodLabReset();
+    switchTrap('leave');
+    goStep('intro');
+  }
+
+  function updateVisitorSummary() {
+    const parts = [];
+    if (visitorLog.flashAnswer) parts.push(`3秒チェック：「${visitorLog.flashAnswer}」`);
+    if (visitorLog.leaveAnswer) parts.push(`育休：「${visitorLog.leaveAnswer}」`);
+    if (visitorLog.meanAnswer) parts.push(`平均年収：「${visitorLog.meanAnswer}」`);
+    if (visitorLog.periodAnswer) parts.push(`期間切り取り：「${visitorLog.periodAnswer}」`);
+    document.getElementById('visitor-log-text').textContent =
+      parts.length ? parts.join(' ／ ') : 'まだ回答記録はありません。';
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  }
+
+  /* -----------------------------
+     SVG Chart Renderers (Offline)
+  ----------------------------- */
+  function renderBarSVG({ labels, values, unit, yMin, yMax, color = '#2563eb', height = 270, showAxisWarn = false }) {
+    const W = 540, H = height;
+    const padL = 62, padR = 24, padT = 32, padB = 46;
+    const cw = W - padL - padR;
+    const ch = H - padT - padB;
+    const safeRange = Math.max(0.001, yMax - yMin);
+
+    let grid = '';
+    const ticks = 4;
+    for (let i = 0; i <= ticks; i++) {
+      const v = yMin + (safeRange * i) / ticks;
+      const y = padT + ch - (ch * i) / ticks;
+      const txt = Number.isInteger(v) ? v : v.toFixed(1);
+      grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${i === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${i === 0 ? 1.8 : 1}"/>`;
+      grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" font-weight="${i === 0 && showAxisWarn ? '800' : '600'}" fill="${i === 0 && showAxisWarn ? '#e11d48' : '#526076'}">${txt}</text>`;
+    }
+
+    const slot = cw / values.length;
+    const barW = Math.min(92, slot * 0.56);
+    let bars = '';
+    values.forEach((val, idx) => {
+      const clamped = Math.max(yMin, val);
+      const ratio = Math.min(1, (clamped - yMin) / safeRange);
+      const bh = ratio * ch;
+      const x = padL + slot * idx + (slot - barW) / 2;
+      const y = padT + ch - bh;
+      bars += `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, bh)}" rx="7" fill="${color}" />`;
+      bars += `<text x="${x + barW / 2}" y="${Math.max(16, y - 7)}" text-anchor="middle" font-size="13" font-weight="800" fill="#152033">${val}${unit}</text>`;
+      bars += `<text x="${x + barW / 2}" y="${H - 18}" text-anchor="middle" font-size="13" font-weight="700" fill="#152033">${escapeHtml(labels[idx])}</text>`;
+    });
+
+    const warnTag = showAxisWarn
+      ? `<text x="${padL + 6}" y="${padT + ch + 18}" font-size="11" font-weight="800" fill="#e11d48">※ 縦軸が ${Number.isInteger(yMin) ? yMin : yMin.toFixed(1)} から始まっています</text>`
+      : '';
+
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+      ${grid}${bars}${warnTag}
+      <text x="12" y="${padT - 12}" font-size="11" font-weight="700" fill="#526076">(${unit})</text>
+    </svg>`;
+  }
+
+  function renderLineSVG({ labels, values, unit, yMin, yMax, color = '#2563eb', height = 270, showAxisWarn = false }) {
+    const W = 540, H = height;
+    const padL = 62, padR = 32, padT = 32, padB = 46;
+    const cw = W - padL - padR;
+    const ch = H - padT - padB;
+    const safeRange = Math.max(0.001, yMax - yMin);
+
+    let grid = '';
+    const ticks = 4;
+    for (let i = 0; i <= ticks; i++) {
+      const v = yMin + (safeRange * i) / ticks;
+      const y = padT + ch - (ch * i) / ticks;
+      const txt = Number.isInteger(v) ? v : v.toFixed(1);
+      grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${i === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${i === 0 ? 1.8 : 1}"/>`;
+      grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" font-weight="${i === 0 && showAxisWarn ? '800' : '600'}" fill="${i === 0 && showAxisWarn ? '#e11d48' : '#526076'}">${txt}</text>`;
+    }
+
+    const pts = values.map((val, idx) => {
+      const x = padL + (values.length === 1 ? cw / 2 : (cw * idx) / (values.length - 1));
+      const ratio = Math.max(0, Math.min(1, (val - yMin) / safeRange));
+      const y = padT + ch - ratio * ch;
+      return { x, y, val, label: labels[idx] };
+    });
+
+    const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+    const areaD = `${d} L ${pts[pts.length - 1].x} ${padT + ch} L ${pts[0].x} ${padT + ch} Z`;
+
+    let dots = '';
+    pts.forEach(p => {
+      dots += `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#fff" stroke="${color}" stroke-width="3"/>`;
+      dots += `<text x="${p.x}" y="${Math.max(16, p.y - 11)}" text-anchor="middle" font-size="12" font-weight="800" fill="#152033">${p.val}${unit}</text>`;
+      dots += `<text x="${p.x}" y="${H - 18}" text-anchor="middle" font-size="12" font-weight="700" fill="#152033">${escapeHtml(p.label)}</text>`;
+    });
+
+    const warnTag = showAxisWarn
+      ? `<text x="${padL + 6}" y="${padT + ch + 18}" font-size="11" font-weight="800" fill="#e11d48">※ 縦軸が ${Number.isInteger(yMin) ? yMin : yMin.toFixed(1)} から始まっています</text>`
+      : '';
+
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+      ${grid}
+      <path d="${areaD}" fill="${color}" fill-opacity="0.12" />
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+      ${dots}${warnTag}
+      <text x="12" y="${padT - 12}" font-size="11" font-weight="700" fill="#526076">(${unit})</text>
+    </svg>`;
+  }
+
+  /* -----------------------------
+     STEP 1: Flash Challenge (with Smooth Axis Animation!)
+  ----------------------------- */
+  const FLASH_QUESTIONS = {
+    salary: {
+      label: '問題A：アオバテック vs ミドリシステムズ（平均年収）',
+      type: 'bar',
+      labels: ['アオバテック', 'ミドリシステムズ'],
+      values: [520, 500],
+      unit: '万円',
+      distortMin: 490,
+      distortMax: 530,
+      honestMax: 600,
+      prompt: 'Q. 第一印象では、アオバテックの平均年収はミドリシステムズの何倍くらいに見えましたか？',
+      choices: ['約1.04倍（ほぼ同じ）', '約1.5倍', '約2倍', '約3倍以上'],
+      correctChoice: '約1.04倍（ほぼ同じ）',
+      actualLabel: '1.04倍（＋20万円）',
+      visualLabel: '3.0倍（棒の長さ）',
+      explanation: '縦軸が「0万円」ではなく「490万円」から始まっていたため、20万円（＋4%）の差が「3倍」の長さに見えていました。'
+    },
+    sales: {
+      label: '問題B：アオバテックの売上高推移（5年間）',
+      type: 'line',
+      labels: ['2022年', '2023年', '2024年', '2025年', '2026年'],
+      values: [10.0, 10.1, 10.3, 10.4, 10.6],
+      unit: '億円',
+      distortMin: 9.9,
+      distortMax: 10.7,
+      honestMax: 12.0,
+      prompt: 'Q. 第一印象では、5年間で売上高はどれくらい伸びたように見えましたか？',
+      choices: ['＋6%（なだらか）', '＋25%くらい', '＋50%くらい', '2倍以上'],
+      correctChoice: '＋6%（なだらか）',
+      actualLabel: '＋6%（＋0.6億円）',
+      visualLabel: '約7倍の急角度',
+      explanation: '縦軸が「9.9〜10.7億円」と狭い範囲で切られていたため、年1〜2%の緩やかな成長が急上昇カーブに見えていました。'
+    }
+  };
+
+  let currentFlashQ = 'salary';
+  let flashTimer = null;
+  let flashAnimId = null;
+  let flashAxisDistorted = true;
+
+  function selectFlashQuestion(key) {
+    currentFlashQ = key;
+    flashAxisDistorted = true;
+    clearInterval(flashTimer);
+    cancelAnimationFrame(flashAnimId);
+    document.getElementById('qbtn-salary').classList.toggle('active', key === 'salary');
+    document.getElementById('qbtn-sales').classList.toggle('active', key === 'sales');
+    const q = FLASH_QUESTIONS[key];
+    document.getElementById('flash-q-label').textContent = q.label;
+    document.getElementById('flash-timer-text').textContent = '準備OK —「3秒間表示する」を押してください';
+    document.getElementById('flash-timer-bar').style.width = '100%';
+    document.getElementById('flash-question-area').style.display = 'none';
+    document.getElementById('flash-reveal').classList.remove('show');
+    document.getElementById('flash-cover-title').textContent = '準備はいいですか？';
+    document.getElementById('flash-cover-desc').textContent = 'グラフが3秒間だけ出ます。直感で印象をつかんでください。';
+    document.getElementById('flash-start-btn').textContent = '3秒間表示する';
+    document.getElementById('flash-cover').classList.add('show');
+    renderFlashChartAt(q.distortMin, q.distortMax, true);
+  }
+
+  function renderFlashChartAt(yMin, yMax, isWarn) {
+    const q = FLASH_QUESTIONS[currentFlashQ];
+    const opts = {
+      labels: q.labels,
+      values: q.values,
+      unit: q.unit,
+      yMin,
+      yMax,
+      color: isWarn ? '#e11d48' : '#0f766e',
+      height: 278,
+      showAxisWarn: isWarn
+    };
+    document.getElementById('flash-chart-wrap').innerHTML =
+      q.type === 'bar' ? renderBarSVG(opts) : renderLineSVG(opts);
+  }
+
+  function animateFlashAxis(toDistort) {
+    cancelAnimationFrame(flashAnimId);
+    const q = FLASH_QUESTIONS[currentFlashQ];
+    const fromMin = toDistort ? 0 : q.distortMin;
+    const toMin = toDistort ? q.distortMin : 0;
+    const fromMax = toDistort ? q.honestMax : q.distortMax;
+    const toMax = toDistort ? q.distortMax : q.honestMax;
+    const duration = 680;
+    const t0 = performance.now();
+
+    function step(now) {
+      const raw = Math.min(1, (now - t0) / duration);
+      const ease = 1 - Math.pow(1 - raw, 3);
+      const curMin = fromMin + (toMin - fromMin) * ease;
+      const curMax = fromMax + (toMax - fromMax) * ease;
+      renderFlashChartAt(curMin, curMax, curMin > 0.05);
+      if (raw < 1) {
+        flashAnimId = requestAnimationFrame(step);
+      } else {
+        renderFlashChartAt(toMin, toMax, toDistort);
+      }
+    }
+    flashAnimId = requestAnimationFrame(step);
+  }
+
+  function startFlashIfReady() { selectFlashQuestion(currentFlashQ); }
+
+  function startFlash() {
+    clearInterval(flashTimer);
+    cancelAnimationFrame(flashAnimId);
+    flashAxisDistorted = true;
+    const q = FLASH_QUESTIONS[currentFlashQ];
+    document.getElementById('flash-reveal').classList.remove('show');
+    document.getElementById('flash-question-area').style.display = 'none';
+    renderFlashChartAt(q.distortMin, q.distortMax, true);
+    document.getElementById('flash-cover').classList.remove('show');
+
+    const totalMs = 3000;
+    const start = Date.now();
+    document.getElementById('flash-timer-text').textContent = '表示中… 残り 3.0秒';
+    flashTimer = setInterval(() => {
+      const remain = Math.max(0, totalMs - (Date.now() - start));
+      document.getElementById('flash-timer-bar').style.width = `${(remain / totalMs) * 100}%`;
+      document.getElementById('flash-timer-text').textContent = `表示中… 残り ${(remain / 1000).toFixed(1)}秒`;
+      if (remain <= 0) {
+        clearInterval(flashTimer);
+        showFlashQuestion();
+      }
+    }, 60);
+  }
+
+  function skipFlashToAnswer() {
+    clearInterval(flashTimer);
+    showFlashQuestion();
+  }
+
+  function showFlashQuestion() {
+    const q = FLASH_QUESTIONS[currentFlashQ];
+    document.getElementById('flash-timer-bar').style.width = '0%';
+    document.getElementById('flash-timer-text').textContent = '時間終了！下の選択肢から答えてください';
+    document.getElementById('flash-cover-title').textContent = 'グラフは隠れました！';
+    document.getElementById('flash-cover-desc').textContent = '下の4つから、パッと見の印象に一番近いものを選んでください。';
+    document.getElementById('flash-start-btn').textContent = 'もう一度見る';
+    document.getElementById('flash-cover').classList.add('show');
+
+    document.getElementById('flash-prompt').textContent = q.prompt;
+    const grid = document.getElementById('flash-choices');
+    grid.innerHTML = '';
+    q.choices.forEach(choice => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = choice;
+      btn.onclick = () => revealFlash(choice, btn);
+      grid.appendChild(btn);
+    });
+    document.getElementById('flash-question-area').style.display = 'block';
+  }
+
+  function revealFlash(selected, clickedBtn) {
+    const q = FLASH_QUESTIONS[currentFlashQ];
+    visitorLog.flashAnswer = selected;
+    visitorLog.flashQ = currentFlashQ;
+
+    document.querySelectorAll('#flash-choices .choice-btn').forEach(b => {
+      b.classList.remove('selected', 'correct');
+      if (b.textContent === q.correctChoice) b.classList.add('correct');
+    });
+    clickedBtn.classList.add('selected');
+
+    document.getElementById('flash-cover').classList.remove('show');
+    flashAxisDistorted = false;
+    animateFlashAxis(false);
+
+    const reactEl = document.getElementById('flash-reaction');
+    if (selected === q.correctChoice) {
+      reactEl.className = 'reaction-banner sharp';
+      reactEl.textContent = 'すごい！3秒で目盛りを見抜きました！';
+    } else {
+      reactEl.className = 'reaction-banner tricked';
+      reactEl.textContent = '直感が引っ張られました！縦軸に注目してみてください。';
+    }
+
+    document.getElementById('flash-timer-text').textContent = '種明かし中（縦軸 0 スタートへアニメーション！）';
+    document.getElementById('flash-toggle-axis-btn').textContent = `縦軸を ${q.distortMin}${q.unit}（誇張）に戻す`;
+
+    document.getElementById('flash-stats').innerHTML = `
+      <div class="stat-chip"><div class="label">あなたの回答</div><div class="val" style="font-size:17px;">${escapeHtml(selected)}</div></div>
+      <div class="stat-chip warn"><div class="label">誇張時の見た目</div><div class="val">${q.visualLabel}</div></div>
+      <div class="stat-chip ok"><div class="label">実際の数字の差</div><div class="val">${q.actualLabel}</div></div>
+    `;
+    document.getElementById('flash-explanation').textContent = q.explanation;
+    document.getElementById('flash-reveal').classList.add('show');
+  }
+
+  function toggleFlashAxis() {
+    const q = FLASH_QUESTIONS[currentFlashQ];
+    flashAxisDistorted = !flashAxisDistorted;
+    animateFlashAxis(flashAxisDistorted);
+    document.getElementById('flash-timer-text').textContent = flashAxisDistorted
+      ? `誇張表示中（縦軸 ${q.distortMin}${q.unit} スタート）`
+      : '種明かし中（縦軸 0 スタート）';
+    document.getElementById('flash-toggle-axis-btn').textContent = flashAxisDistorted
+      ? '縦軸を 0（そのまま）に戻す'
+      : `縦軸を ${q.distortMin}${q.unit}（誇張）に戻す`;
+  }
+
+  /* -----------------------------
+     STEP 2: Graph Builder
+  ----------------------------- */
+  const PRESETS = {
+    salary: {
+      title: '新卒・社員の平均年収（比較）',
+      unit: '万円',
+      type: 'bar',
+      items: [
+        { label: 'アオバテック', val: 520 },
+        { label: 'ミドリ社', val: 505 },
+        { label: 'サクラIT', val: 500 },
+      ],
+    },
+    sales: {
+      title: 'A社の売上高推移（5年間）',
+      unit: '億円',
+      type: 'line',
+      items: [
+        { label: '2022', val: 10.0 },
+        { label: '2023', val: 10.1 },
+        { label: '2024', val: 10.3 },
+        { label: '2025', val: 10.4 },
+        { label: '2026', val: 10.6 },
+      ],
+    },
+    retention: {
+      title: '新卒3年定着率（比較）',
+      unit: '%',
+      type: 'bar',
+      items: [
+        { label: 'A社', val: 91 },
+        { label: 'B社', val: 87 },
+        { label: '業界平均', val: 85 },
+      ],
+    }
+  };
+
+  let builderState = {
+    preset: 'salary',
+    title: PRESETS.salary.title,
+    unit: PRESETS.salary.unit,
+    type: 'bar',
+    items: JSON.parse(JSON.stringify(PRESETS.salary.items)),
+    yMin: 0,
+    compare: false,
+  };
+
+  function applyPreset(key) {
+    const p = PRESETS[key];
+    builderState.preset = key;
+    builderState.title = p.title;
+    builderState.unit = p.unit;
+    builderState.type = p.type;
+    builderState.items = JSON.parse(JSON.stringify(p.items));
+    builderState.yMin = 0;
+
+    ['salary', 'sales', 'retention'].forEach(k => {
+      document.getElementById('preset-' + k).classList.toggle('active', k === key);
+    });
+    document.getElementById('ctype-bar').classList.toggle('active', p.type === 'bar');
+    document.getElementById('ctype-line').classList.toggle('active', p.type === 'line');
+    buildDataInputs();
+    renderBuilder();
+  }
+
+  function buildDataInputs() {
+    document.getElementById('builder-unit-label').textContent = `単位：${builderState.unit}`;
+    const wrap = document.getElementById('builder-data-inputs');
+    wrap.innerHTML = '';
+    builderState.items.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'data-row';
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(item.label)}" aria-label="ラベル${idx + 1}" />
+        <input type="number" step="any" value="${item.val}" aria-label="数値${idx + 1}" />
+      `;
+      const [txtIn, numIn] = row.querySelectorAll('input');
+      txtIn.oninput = () => { builderState.items[idx].label = txtIn.value || `項目${idx + 1}`; renderBuilder(); };
+      numIn.oninput = () => {
+        const parsed = parseFloat(numIn.value);
+        if (!Number.isNaN(parsed) && parsed >= 0) {
+          builderState.items[idx].val = parsed;
+          renderBuilder();
+        }
+      };
+      wrap.appendChild(row);
+    });
+  }
+
+  function getDistortMin(values) {
+    const minV = Math.min(...values);
+    const maxV = Math.max(...values);
+    const diff = Math.max(0.5, maxV - minV);
+    const target = Math.max(0, minV - diff * 0.35);
+    return maxV <= 20 ? Math.floor(target * 10) / 10 : Math.floor(target);
+  }
+
+  function setBuilderMode(mode) {
+    const vals = builderState.items.map(i => i.val);
+    builderState.yMin = mode === 'honest' ? 0 : getDistortMin(vals);
+    renderBuilder();
+  }
+
+  function onYminSlider(v) { builderState.yMin = parseFloat(v); renderBuilder(); }
+
+  function setChartType(t) {
+    builderState.type = t;
+    document.getElementById('ctype-bar').classList.toggle('active', t === 'bar');
+    document.getElementById('ctype-line').classList.toggle('active', t === 'line');
+    renderBuilder();
+  }
+
+  function toggleCompareMode() {
+    builderState.compare = !builderState.compare;
+    const btn = document.getElementById('compare-toggle');
+    btn.classList.toggle('active', builderState.compare);
+    btn.textContent = builderState.compare ? '並列比較：ON' : '並列比較：OFF';
+    renderBuilder();
+  }
+
+  function renderBuilder() {
+    const labels = builderState.items.map(i => i.label);
+    const values = builderState.items.map(i => i.val);
+    const minV = Math.min(...values);
+    const maxV = Math.max(...values);
+    const diff = Math.max(0.1, maxV - minV);
+    const maxAllowedMin = Math.max(0, minV - diff * 0.08);
+
+    const slider = document.getElementById('ymin-slider');
+    slider.step = maxV <= 20 ? '0.1' : '1';
+    slider.max = maxV <= 20 ? maxAllowedMin.toFixed(1) : Math.floor(maxAllowedMin);
+    if (builderState.yMin > parseFloat(slider.max)) builderState.yMin = parseFloat(slider.max);
+    slider.value = builderState.yMin;
+
+    const isDistorted = builderState.yMin > 0;
+    document.getElementById('ymin-display').textContent = `${builderState.yMin}${builderState.unit}`;
+    document.getElementById('builder-chart-title').textContent = builderState.title;
+    document.getElementById('mode-honest').className = 'mode-btn' + (!isDistorted ? ' active-honest' : '');
+    document.getElementById('mode-distort').className = 'mode-btn' + (isDistorted ? ' active-distort' : '');
+
+    const yMaxDistort = maxV <= 20 ? +(maxV + diff * 0.25).toFixed(1) : Math.ceil(maxV + diff * 0.25);
+    const yMaxHonest = maxV <= 20 ? +(maxV * 1.15).toFixed(1) : Math.ceil(maxV * 1.15);
+    const actualRatio = minV > 0 ? maxV / minV : maxV;
+    const visualBase = Math.max(0.01, minV - builderState.yMin);
+    const visualRatio = Math.min(99, (maxV - builderState.yMin) / visualBase);
+
+    document.getElementById('metric-actual').textContent = `${actualRatio.toFixed(2)}倍`;
+    document.getElementById('metric-visual').textContent = `${visualRatio.toFixed(2)}倍`;
+
+    // Mission status
+    const mBar = document.getElementById('builder-mission-bar');
+    const mStatus = document.getElementById('builder-mission-status');
+    if (visualRatio >= 3.0) {
+      mBar.className = 'mission-bar done';
+      mStatus.className = 'badge-teal';
+      mStatus.textContent = `🎉 達成！（見た目が ${visualRatio.toFixed(1)}倍 に誇張！）`;
+    } else {
+      mBar.className = 'mission-bar';
+      mStatus.className = 'badge-amber';
+      mStatus.textContent = `未達成（現在 ${visualRatio.toFixed(2)}倍）`;
+    }
+
+    const headlineEl = document.getElementById('builder-headline');
+    const commentEl = document.getElementById('metric-comment');
+    if (isDistorted && visualRatio / actualRatio >= 1.5) {
+      headlineEl.className = 'headline-preview distorted';
+      headlineEl.textContent = `見出し例：「圧倒的な差！ ${labels[values.indexOf(maxV)]} が独走・急伸！」`;
+      commentEl.textContent = `縦軸を ${builderState.yMin}${builderState.unit} から始めたことで、見た目の差が約 ${(visualRatio / actualRatio).toFixed(1)}倍 に誇張されています。`;
+    } else if (isDistorted) {
+      headlineEl.className = 'headline-preview distorted';
+      headlineEl.textContent = `見出し例：「${labels[values.indexOf(maxV)]} が一歩リードする結果に」`;
+      commentEl.textContent = `スライダーを右へ動かすほど、同じ数字でも差が大きく見えます。`;
+    } else {
+      headlineEl.className = 'headline-preview';
+      headlineEl.textContent = `見出し例：「各データに大きな開きはなく、ほぼ同水準です」`;
+      commentEl.textContent = `縦軸が0から始まっているため、実際の差がそのまま高さに反映されています。`;
+    }
+
+    const drawFn = builderState.type === 'bar' ? renderBarSVG : renderLineSVG;
+    const singleWrap = document.getElementById('builder-single-wrap');
+    const compWrap = document.getElementById('builder-compare-wrap');
+
+    if (builderState.compare) {
+      singleWrap.style.display = 'none';
+      compWrap.style.display = 'grid';
+      const dMin = isDistorted ? builderState.yMin : getDistortMin(values);
+      document.getElementById('comp-distort-title').textContent = `意図あり（縦軸 ${dMin}${builderState.unit}〜）`;
+      document.getElementById('builder-comp-honest').innerHTML = drawFn({
+        labels, values, unit: builderState.unit, yMin: 0, yMax: yMaxHonest, color: '#0f766e', height: 240, showAxisWarn: false
+      });
+      document.getElementById('builder-comp-distort').innerHTML = drawFn({
+        labels, values, unit: builderState.unit, yMin: dMin, yMax: yMaxDistort, color: '#e11d48', height: 240, showAxisWarn: true
+      });
+    } else {
+      singleWrap.style.display = 'block';
+      compWrap.style.display = 'none';
+      singleWrap.innerHTML = drawFn({
+        labels, values, unit: builderState.unit,
+        yMin: builderState.yMin,
+        yMax: isDistorted ? yMaxDistort : yMaxHonest,
+        color: isDistorted ? '#e11d48' : '#2563eb',
+        height: 295,
+        showAxisWarn: isDistorted
+      });
+    }
+  }
+
+  /* -----------------------------
+     STEP 3: Non-axis Traps Tabs
+  ----------------------------- */
+  function switchTrap(name) {
+    ['leave', 'mean', 'period'].forEach(k => {
+      document.getElementById('ttab-' + k).classList.toggle('active', k === name);
+      document.getElementById('trap-' + k).classList.toggle('active', k === name);
+    });
+    if (name === 'mean') renderMeanChart();
+    if (name === 'period') renderPeriodChart();
+  }
+
+  /* TRAP 1: Parental Leave */
+  const LEAVE_STEPS = [
+    { cond: '1日以上取得', a: 92, b: 68, aCnt: 9, bCnt: 7, msg: '「1日でも取ればカウント」ならA社（92%）が圧倒的に高く見えます。右へ動かしてみましょう！' },
+    { cond: '5日以上取得', a: 38, b: 65, aCnt: 4, bCnt: 7, msg: '「5日以上」に変えただけで一気に逆転！A社の多くが数日以内の短期取得だったことが分かります。' },
+    { cond: '14日以上取得', a: 12, b: 58, aCnt: 1, bCnt: 6, msg: '「2週間以上」ではA社は12%まで低下。一方B社は過半数を維持しています。' },
+    { cond: '30日以上取得', a: 5, b: 42, aCnt: 1, bCnt: 4, msg: '「1か月以上」だとB社はA社の8倍以上。最初の「92% vs 68%」とは真逆の印象です！' },
+    { cond: '90日以上取得', a: 2, b: 25, aCnt: 0, bCnt: 3, msg: '「3か月以上」でも同じ傾向です。取得率とあわせて「平均取得日数」も必ず確認しましょう。' },
+  ];
+
+  function renderLeaveDots(idx) {
+    const s = LEAVE_STEPS[idx];
+    const mk = (cnt, cls) => Array.from({ length: 10 }, (_, i) =>
+      `<span class="p-dot ${i < cnt ? cls : ''}">${i < cnt ? '人' : '・'}</span>`
+    ).join('');
+    document.getElementById('leave-dots-a').innerHTML = mk(s.aCnt, 'on-a');
+    document.getElementById('leave-dots-b').innerHTML = mk(s.bCnt, 'on-b');
+  }
+
+  function answerLeave(choice) {
+    visitorLog.leaveAnswer = choice;
+    document.getElementById('leave-quiz-area').style.display = 'none';
+    document.getElementById('leave-reveal-panel').style.display = 'block';
+    updateLeaveThreshold(0);
+  }
+
+  function updateLeaveThreshold(idxStr) {
+    const idx = parseInt(idxStr, 10);
+    const s = LEAVE_STEPS[idx];
+    document.getElementById('leave-pct-a').textContent = `${s.a}%`;
+    document.getElementById('leave-pct-b').textContent = `${s.b}%`;
+    document.getElementById('leave-bar-a').style.width = `${s.a}%`;
+    document.getElementById('leave-bar-b').style.width = `${s.b}%`;
+    document.getElementById('leave-note-a').textContent = `条件：「${s.cond}」（架空例／平均2.5日）`;
+    document.getElementById('leave-note-b').textContent = `条件：「${s.cond}」（架空例／平均45日）`;
+    document.getElementById('leave-threshold-badge').textContent = `条件：${s.cond}`;
+    document.getElementById('leave-dynamic-msg').textContent = s.msg;
+    document.getElementById('leave-card-a').classList.toggle('highlight', s.a > s.b);
+    document.getElementById('leave-card-b').classList.toggle('highlight', s.b > s.a);
+    renderLeaveDots(idx);
+  }
+
+  function leaveSliderReset() {
+    document.getElementById('leave-slider').value = 0;
+    document.getElementById('leave-quiz-area').style.display = 'block';
+    document.getElementById('leave-reveal-panel').style.display = 'none';
+    document.getElementById('leave-pct-a').textContent = '92%';
+    document.getElementById('leave-pct-b').textContent = '68%';
+    document.getElementById('leave-bar-a').style.width = '92%';
+    document.getElementById('leave-bar-b').style.width = '68%';
+    document.getElementById('leave-note-a').textContent = '※「1日以上取得」で計算した割合';
+    document.getElementById('leave-note-b').textContent = '※「1日以上取得」で計算した割合';
+    document.getElementById('leave-card-a').classList.remove('highlight');
+    document.getElementById('leave-card-b').classList.remove('highlight');
+    renderLeaveDots(0);
+  }
+
+  /* TRAP 2: Mean vs Median */
+  const STAFF_SALARIES = [450, 460, 480, 490, 500, 500, 520, 540, 560]; // 9 employees, sum = 4500, median with boss >= 550 is always 500!
+  let bossSalary = 2500;
+
+  function answerMean(choice) {
+    visitorLog.meanAnswer = choice;
+    document.getElementById('mean-quiz-area').style.display = 'none';
+    document.getElementById('mean-lab-area').style.display = 'block';
+    renderMeanChart();
+  }
+
+  function setBossSalary(val) {
+    bossSalary = val;
+    document.getElementById('boss-slider').value = val;
+    renderMeanChart();
+  }
+
+  function updateBossSalary(val) {
+    bossSalary = parseInt(val, 10);
+    renderMeanChart();
+  }
+
+  function renderMeanChart() {
+    const all = [...STAFF_SALARIES, bossSalary];
+    const sorted = [...all].sort((a, b) => a - b);
+    const mean = Math.round(all.reduce((s, v) => s + v, 0) / all.length);
+    const median = Math.round((sorted[4] + sorted[5]) / 2);
+    const aboveCnt = all.filter(v => v >= mean).length;
+
+    document.getElementById('mm-mean-val').textContent = `${mean.toLocaleString()}万円`;
+    document.getElementById('mm-median-val').textContent = `${median.toLocaleString()}万円`;
+    document.getElementById('mm-above-val').textContent = `${aboveCnt}人 / 10人`;
+    document.getElementById('boss-salary-badge').textContent = `社長の年収：${bossSalary.toLocaleString()}万円`;
+
+    const explain = document.getElementById('mm-explain');
+    if (mean - median >= 150) {
+      explain.textContent = `社員9人の給料は変わらないのに、社長1人の年収だけで平均が ${mean}万円 に跳ね上がりました（中央値500万円と +${mean - median}万円のズレ！）。`;
+    } else {
+      explain.textContent = `極端な外れ値がないときは、平均値（${mean}万円）と中央値（${median}万円）はほぼ一致します。`;
+    }
+
+    // Custom SVG bar chart with Mean & Median reference lines
+    const W = 640, H = 255;
+    const padL = 58, padR = 20, padT = 26, padB = 38;
+    const cw = W - padL - padR;
+    const ch = H - padT - padB;
+    const yMax = Math.max(1200, Math.ceil((bossSalary * 1.12) / 500) * 500);
+
+    let grid = '';
+    for (let i = 0; i <= 4; i++) {
+      const v = Math.round((yMax * i) / 4);
+      const y = padT + ch - (ch * i) / 4;
+      grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${i === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${i === 0 ? 1.8 : 1}"/>`;
+      grid += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#526076">${v}</text>`;
+    }
+
+    const slot = cw / 10;
+    const bw = slot * 0.62;
+    let bars = '';
+    all.forEach((v, i) => {
+      const isBoss = i === 9;
+      const bh = (v / yMax) * ch;
+      const x = padL + slot * i + (slot - bw) / 2;
+      const y = padT + ch - bh;
+      bars += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(2, bh)}" rx="5" fill="${isBoss ? '#e11d48' : '#3b82f6'}"/>`;
+      bars += `<text x="${x + bw / 2}" y="${Math.max(14, y - 5)}" text-anchor="middle" font-size="10" font-weight="800" fill="${isBoss ? '#e11d48' : '#152033'}">${v}</text>`;
+      bars += `<text x="${x + bw / 2}" y="${H - 14}" text-anchor="middle" font-size="11" font-weight="700" fill="${isBoss ? '#e11d48' : '#526076'}">${isBoss ? '社長' : '社員' + (i + 1)}</text>`;
+    });
+
+    const yMean = padT + ch - (mean / yMax) * ch;
+    const yMed = padT + ch - (median / yMax) * ch;
+    const lines = `
+      <line x1="${padL}" y1="${yMed}" x2="${W - padR}" y2="${yMed}" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <rect x="${padL + 6}" y="${Math.max(padT, yMed - 18)}" width="112" height="17" rx="4" fill="#e6f6f4"/>
+      <text x="${padL + 10}" y="${Math.max(padT + 12, yMed - 6)}" font-size="11" font-weight="800" fill="#0f766e">中央値 ${median}万円</text>
+
+      <line x1="${padL}" y1="${yMean}" x2="${W - padR}" y2="${yMean}" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <rect x="${padL + 130}" y="${Math.max(padT, yMean - 18)}" width="112" height="17" rx="4" fill="#ffe8ee"/>
+      <text x="${padL + 134}" y="${Math.max(padT + 12, yMean - 6)}" font-size="11" font-weight="800" fill="#e11d48">平均値 ${mean}万円</text>
+    `;
+
+    document.getElementById('mm-chart-wrap').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+        ${grid}${bars}${lines}
+        <text x="10" y="16" font-size="11" font-weight="700" fill="#526076">(万円)</text>
+      </svg>`;
+  }
+
+  function meanLabReset() {
+    bossSalary = 2500;
+    document.getElementById('boss-slider').value = 2500;
+    document.getElementById('mean-quiz-area').style.display = 'block';
+    document.getElementById('mean-lab-area').style.display = 'none';
+  }
+
+  /* TRAP 3: Cherry-Picking Period */
+  const PERIOD_YEARS = ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+  const PERIOD_SALES = [19, 20, 19.5, 18.5, 17, 15, 12.5, 10, 13, 16, 18]; // 2023=10億 -> 2026=18億 (+80%), but 2016=19億 -> 2026=18億 (-5%)!
+  let periodRevealed = false;
+  let pStart = 7;
+  let pEnd = 10;
+
+  function answerPeriod(choice) {
+    visitorLog.periodAnswer = choice;
+    periodRevealed = true;
+    document.getElementById('period-quiz-area').style.display = 'none';
+    document.getElementById('period-lab-area').style.display = 'block';
+    setPeriodWindow(0, 10);
+  }
+
+  function setPeriodWindow(s, e) {
+    pStart = s;
+    pEnd = e;
+    document.getElementById('p-start-slider').value = s;
+    document.getElementById('p-end-slider').value = e;
+    ['pp-full', 'pp-boom', 'pp-drop'].forEach(id => document.getElementById(id).classList.remove('active'));
+    if (s === 0 && e === 10) document.getElementById('pp-full').classList.add('active');
+    if (s === 7 && e === 10) document.getElementById('pp-boom').classList.add('active');
+    if (s === 1 && e === 7) document.getElementById('pp-drop').classList.add('active');
+    renderPeriodChart();
+  }
+
+  function onPeriodSlider() {
+    let s = parseInt(document.getElementById('p-start-slider').value, 10);
+    let e = parseInt(document.getElementById('p-end-slider').value, 10);
+    if (s >= e) {
+      if (s < 10) e = s + 1;
+      else s = e - 1;
+      document.getElementById('p-start-slider').value = s;
+      document.getElementById('p-end-slider').value = e;
+    }
+    pStart = s;
+    pEnd = e;
+    ['pp-full', 'pp-boom', 'pp-drop'].forEach(id => document.getElementById(id).classList.remove('active'));
+    renderPeriodChart();
+  }
+
+  function renderPeriodChart() {
+    const yStart = PERIOD_YEARS[pStart];
+    const yEnd = PERIOD_YEARS[pEnd];
+    const vStart = PERIOD_SALES[pStart];
+    const vEnd = PERIOD_SALES[pEnd];
+    const pct = Math.round(((vEnd - vStart) / vStart) * 100);
+    const ratio = (vEnd / vStart).toFixed(2);
+
+    document.getElementById('p-start-label').textContent = `${yStart}年`;
+    document.getElementById('p-end-label').textContent = `${yEnd}年`;
+    document.getElementById('period-range-badge').textContent = `選択中：${yStart}〜${yEnd}年（${pEnd - pStart}年間）`;
+
+    const banner = document.getElementById('period-headline-banner');
+    const hl = document.getElementById('period-headline-text');
+    if (pct >= 30) {
+      banner.className = 'period-banner';
+      hl.textContent = `見出し：「${yStart}→${yEnd}年で売上 ${ratio}倍（+${pct}%）！圧倒的なV字急成長！」`;
+    } else if (pct <= -25) {
+      banner.className = 'period-banner drop';
+      hl.textContent = `見出し：「${yStart}→${yEnd}年で売上 ${pct}%！深刻な業績低迷！」`;
+    } else {
+      banner.className = 'period-banner neutral';
+      hl.textContent = `見出し：「${yStart}→${yEnd}年で見ると ${pct >= 0 ? '+' : ''}${pct}%（回復途上・ほぼ横ばい）」`;
+    }
+
+    const msgEl = document.getElementById('period-dynamic-msg');
+    if (pStart === 0 && pEnd === 10) {
+      msgEl.textContent = '10年全体を見ると、2023年に一時大きく落ち込んだあとの回復であり、2017年（20億円）の水準にはまだ届いていません。';
+    } else if (pct >= 30) {
+      msgEl.textContent = `一番低かった ${yStart}年（${vStart}億円）をスタートに切り取ると、同じデータでも「大躍進」に見せられます！`;
+    } else if (pct <= -25) {
+      msgEl.textContent = `逆に高かった ${yStart}年 から谷の ${yEnd}年 までを切り取ると、「急落」のストーリーも作れます。`;
+    } else {
+      msgEl.textContent = `開始年と終了年を動かして、同じ10年データから全く違う印象が作れることを試してみてください。`;
+    }
+
+    // If before reveal, draw only 2023-2026 zoomed view; after reveal, draw full 10-year chart with highlighted window!
+    if (!periodRevealed) {
+      document.getElementById('period-chart-wrap').innerHTML = renderLineSVG({
+        labels: PERIOD_YEARS.slice(7, 11).map(y => y + '年'),
+        values: PERIOD_SALES.slice(7, 11),
+        unit: '億円',
+        yMin: 0,
+        yMax: 22,
+        color: '#e11d48',
+        height: 265,
+        showAxisWarn: false
+      });
+      return;
+    }
+
+    const W = 640, H = 265;
+    const padL = 56, padR = 24, padT = 28, padB = 40;
+    const cw = W - padL - padR;
+    const ch = H - padT - padB;
+    const yMax = 24;
+
+    let grid = '';
+    for (let i = 0; i <= 4; i++) {
+      const v = (yMax * i) / 4;
+      const y = padT + ch - (ch * i) / 4;
+      grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${i === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${i === 0 ? 1.8 : 1}"/>`;
+      grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#526076">${v}</text>`;
+    }
+
+    const pts = PERIOD_SALES.map((val, idx) => ({
+      x: padL + (cw * idx) / (PERIOD_SALES.length - 1),
+      y: padT + ch - (val / yMax) * ch,
+      val,
+      year: PERIOD_YEARS[idx]
+    }));
+
+    const wx1 = pts[pStart].x;
+    const wx2 = pts[pEnd].x;
+    const winFill = pct >= 30 ? 'rgba(225, 29, 72, 0.12)' : (pct <= -25 ? 'rgba(109, 40, 217, 0.12)' : 'rgba(15, 118, 110, 0.10)');
+    const winStroke = pct >= 30 ? '#e11d48' : (pct <= -25 ? '#6d28d9' : '#0f766e');
+
+    const fullD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+    const subD = pts.slice(pStart, pEnd + 1).map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+
+    let dots = '';
+    pts.forEach((p, idx) => {
+      const inWin = idx >= pStart && idx <= pEnd;
+      dots += `<circle cx="${p.x}" cy="${p.y}" r="${inWin ? 5.5 : 3.5}" fill="#fff" stroke="${inWin ? winStroke : '#94a3b8'}" stroke-width="${inWin ? 3 : 2}"/>`;
+      if (inWin || idx === 0 || idx === 10 || idx === 7) {
+        dots += `<text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="11" font-weight="${inWin ? 800 : 600}" fill="${inWin ? '#152033' : '#94a3b8'}">${p.val}</text>`;
+      }
+      dots += `<text x="${p.x}" y="${H - 14}" text-anchor="middle" font-size="11" font-weight="${inWin ? 800 : 600}" fill="${inWin ? '#152033' : '#94a3b8'}">${p.year}</text>`;
+    });
+
+    document.getElementById('period-chart-wrap').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+        ${grid}
+        <rect x="${wx1}" y="${padT}" width="${Math.max(4, wx2 - wx1)}" height="${ch}" fill="${winFill}" stroke="${winStroke}" stroke-dasharray="4 3" stroke-width="1.5"/>
+        <path d="${fullD}" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round"/>
+        <path d="${subD}" fill="none" stroke="${winStroke}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+        ${dots}
+        <text x="10" y="16" font-size="11" font-weight="700" fill="#526076">(億円)</text>
+      </svg>`;
+  }
+
+  function periodLabReset() {
+    periodRevealed = false;
+    pStart = 7;
+    pEnd = 10;
+    document.getElementById('p-start-slider').value = 7;
+    document.getElementById('p-end-slider').value = 10;
+    document.getElementById('period-quiz-area').style.display = 'block';
+    document.getElementById('period-lab-area').style.display = 'none';
+    renderPeriodChart();
+  }
+
+  /* -----------------------------
+     Staff Tally Drawer (localStorage)
+  ----------------------------- */
+  const TALLY_KEY = 'fun_graph_exhibit_tally_v1';
+  let tally = { visitors: 0, surprised: 0, noticed: 0, memo: '' };
+
+  function loadTally() {
+    try {
+      const raw = localStorage.getItem(TALLY_KEY);
+      if (raw) tally = Object.assign(tally, JSON.parse(raw));
+    } catch (_) {}
+    syncTallyUI();
+  }
+
+  function saveTally() {
+    tally.memo = document.getElementById('tally-memo').value;
+    try { localStorage.setItem(TALLY_KEY, JSON.stringify(tally)); } catch (_) {}
+  }
+
+  function adjTally(field, delta) {
+    tally[field] = Math.max(0, (tally[field] || 0) + delta);
+    syncTallyUI();
+    saveTally();
+  }
+
+  function syncTallyUI() {
+    document.getElementById('t-visitors').textContent = tally.visitors;
+    document.getElementById('t-surprised').textContent = tally.surprised;
+    document.getElementById('t-noticed').textContent = tally.noticed;
+    document.getElementById('tally-memo').value = tally.memo || '';
+  }
+
+  function resetTally() {
+    if (!confirm('当日記録メモをすべてリセットしますか？')) return;
+    tally = { visitors: 0, surprised: 0, noticed: 0, memo: '' };
+    syncTallyUI();
+    saveTally();
+  }
+
+  function toggleDrawer(show) {
+    document.getElementById('drawer-backdrop').classList.toggle('show', show);
+    document.getElementById('drawer').classList.toggle('show', show);
+  }
+
+  // Initialize
+  loadTally();
+  selectFlashQuestion('salary');
+  buildDataInputs();
+  renderBuilder();
+  renderLeaveDots(0);
+  renderMeanChart();
+  renderPeriodChart();
+</script>
+</body>
+</html>
