@@ -656,6 +656,156 @@
     font-size: 13px;
   }
 
+  /* Survey Section */
+  .survey-card {
+    margin-top: 22px;
+    border: 2px solid #bfdbfe;
+  }
+  .survey-q {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .survey-q:first-of-type {
+    margin-top: 10px;
+    padding-top: 0;
+    border-top: none;
+  }
+  .survey-q-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .req-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--coral-soft);
+    color: var(--coral);
+  }
+  .opt-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-sub);
+    color: var(--ink-sub);
+  }
+  .survey-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .survey-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    user-select: none;
+  }
+  .survey-opt:hover { border-color: var(--blue); background: var(--blue-soft); }
+  .survey-opt.checked {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #fff;
+  }
+  .survey-opt.warn-opt.checked {
+    border-color: var(--coral);
+    background: var(--coral);
+    color: #fff;
+  }
+  .survey-opt input { display: none; }
+  .survey-textarea {
+    width: 100%;
+    min-height: 82px;
+    padding: 10px 12px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    resize: vertical;
+  }
+  .survey-textarea:focus { outline: none; border-color: var(--blue); }
+  .survey-error {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--coral-soft);
+    color: var(--coral);
+    font-size: 13px;
+    font-weight: 800;
+    display: none;
+  }
+  .survey-thanks {
+    display: none;
+    padding: 20px;
+    border-radius: 14px;
+    background: var(--teal-soft);
+    border: 2px solid #99d8d0;
+    margin-top: 12px;
+    animation: fadeIn 0.25s ease;
+  }
+  .survey-thanks.show { display: block; }
+  .survey-followup {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--amber-soft);
+    border: 1px solid #fcd34d;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    display: none;
+  }
+  .survey-bar-list {
+    display: grid;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .survey-bar-row {
+    font-size: 12px;
+  }
+  .survey-bar-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .survey-bar-track {
+    height: 8px;
+    background: var(--surface-sub);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .survey-bar-fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 999px;
+  }
+  .survey-bar-fill.warn { background: var(--coral); }
+  .survey-comment-item {
+    font-size: 12px;
+    padding: 6px 8px;
+    background: var(--surface-sub);
+    border-radius: 8px;
+    margin-top: 5px;
+    word-break: break-word;
+  }
+
   @media (max-width: 880px) {
     .hero, .builder-grid, .compare-grid, .def-grid, .trap-tabs, .mm-top-stats, .period-controls, .takeaway-compare, .checkpoint-grid {
       grid-template-columns: 1fr;
@@ -681,7 +831,7 @@
       <button class="step-tab" data-step="flash" onclick="goStep('flash')">1. 3秒チェック</button>
       <button class="step-tab" data-step="builder" onclick="goStep('builder')">2. 自分で歪める</button>
       <button class="step-tab" data-step="traps" onclick="goStep('traps')">3. 軸以外のワナ(3選)</button>
-      <button class="step-tab" data-step="summary" onclick="goStep('summary')">4. まとめ</button>
+      <button class="step-tab" data-step="summary" onclick="goStep('summary')">4. まとめ・アンケート</button>
     </nav>
 
     <div>
@@ -1150,7 +1300,88 @@
 
       <div class="footer-nav">
         <button class="btn btn-ghost" onclick="goStep('traps')">← 軸以外のワナへ戻る</button>
-        <button class="btn btn-dark" onclick="resetVisitorSession()">最初からやり直す（次の来場者へ）</button>
+        <button class="btn btn-primary" onclick="scrollToSurvey()">アンケートに答える（30秒） ↓</button>
+      </div>
+    </div>
+
+    <!-- SURVEY SECTION (Added to copy) -->
+    <div class="card survey-card" id="survey-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="kicker" style="margin-bottom:0;">アンケート｜所要 30〜45秒（匿名）</span>
+        <span class="badge-teal" id="survey-count-badge">現在の回答数：0件</span>
+      </div>
+      <h2 style="margin-top:10px;">最後に、4問だけ教えてください！</h2>
+      <p class="lead" style="margin-bottom:8px;">
+        展示の改善と、授業の振り返り（最終回）に活用します。回答はこの端末のブラウザ内に保存されます。
+      </p>
+
+      <form id="exhibit-survey-form" onsubmit="submitSurvey(event)">
+        <!-- Q1 -->
+        <div class="survey-q">
+          <p class="survey-q-title">Q1. あなたの立場を教えてください <span class="req-badge">必須</span></p>
+          <div class="survey-options" id="sq1-options">
+            <label class="survey-opt"><input type="radio" name="sq1" value="1年次">1年次</label>
+            <label class="survey-opt"><input type="radio" name="sq1" value="2年次">2年次</label>
+            <label class="survey-opt"><input type="radio" name="sq1" value="3年次">3年次</label>
+            <label class="survey-opt"><input type="radio" name="sq1" value="4年次">4年次</label>
+            <label class="survey-opt"><input type="radio" name="sq1" value="院生">院生</label>
+            <label class="survey-opt"><input type="radio" name="sq1" value="教職員・その他">教職員・その他</label>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="survey-q">
+          <p class="survey-q-title">Q2. 一番「同じ数字なのに違って見える！」と感じた体験は？ <span class="req-badge">必須</span></p>
+          <div class="survey-options" id="sq2-options">
+            <label class="survey-opt"><input type="radio" name="sq2" value="3秒チェック（縦軸の始まり）">3秒チェック（縦軸の始まり）</label>
+            <label class="survey-opt"><input type="radio" name="sq2" value="グラフ変換メーカー（自分で誇張）">グラフ変換メーカー（自分で誇張）</label>
+            <label class="survey-opt"><input type="radio" name="sq2" value="育休取得率 92% の裏側（定義）">育休取得率 92% の裏側（定義）</label>
+            <label class="survey-opt"><input type="radio" name="sq2" value="平均年収 700万円 の謎（平均値 vs 中央値）">平均年収 700万円 の謎（平均値 vs 中央値）</label>
+            <label class="survey-opt"><input type="radio" name="sq2" value="売上 1.8倍 の急成長（切り取る期間）">売上 1.8倍 の急成長（切り取る期間）</label>
+            <label class="survey-opt"><input type="radio" name="sq2" value="どれもすでに知っていた">どれもすでに知っていた</label>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="survey-q">
+          <p class="survey-q-title">Q3. 今後、就活データやグラフを見るときに意識したいことは？（複数選択可） <span class="req-badge">必須</span></p>
+          <div class="survey-options" id="sq3-options">
+            <label class="survey-opt"><input type="checkbox" name="sq3" value="縦軸・目盛りを見る">縦軸が0から始まっているか・目盛りを見る</label>
+            <label class="survey-opt"><input type="checkbox" name="sq3" value="定義・条件を見る">育休の取得日数など「定義・条件」を見る</label>
+            <label class="survey-opt"><input type="checkbox" name="sq3" value="平均値だけでなく中央値や内訳を見る">平均値だけでなく「中央値」や内訳を見る</label>
+            <label class="survey-opt"><input type="checkbox" name="sq3" value="期間（開始年〜終了年）を見る">グラフの「期間（開始年〜終了年）」を見る</label>
+            <label class="survey-opt"><input type="checkbox" name="sq3" value="特に変わらない">特に変わらない</label>
+            <label class="survey-opt warn-opt"><input type="checkbox" name="sq3" value="企業の数字はあまり信用しないようにする">企業の数字やグラフはあまり信用しないようにする</label>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="survey-q">
+          <p class="survey-q-title">Q4. 体験して驚いたこと・気づいたことを一言どうぞ！ <span class="opt-badge">任意</span></p>
+          <textarea id="sq4-comment" class="survey-textarea" placeholder="例：「社長の給料1つで平均がこんなに動くとは思わなかった」「育休の取得日数までチェックしたい」など"></textarea>
+        </div>
+
+        <div id="survey-error" class="survey-error"></div>
+
+        <div class="footer-nav" style="margin-top:18px;">
+          <button type="button" class="btn btn-ghost" onclick="toggleDrawer(true)">集計メモを見る（係用）</button>
+          <button type="submit" class="btn btn-primary">アンケートを送信する</button>
+        </div>
+      </form>
+
+      <div id="survey-thanks" class="survey-thanks">
+        <h3 style="color:var(--teal); margin-bottom:6px;">✅ ご回答ありがとうございました！</h3>
+        <p style="margin:0; font-size:14px;">
+          回答はこのブラウザ内に保存されました（累計 <strong id="survey-thanks-count">0</strong> 件）。
+        </p>
+        <div id="survey-followup" class="survey-followup">
+          💡 <strong>補足メモ：</strong>「企業の数字はあまり信用しない」と選んでいただきましたが、データ自体がウソとは限りません。数字をすべて疑うのではなく、<strong>①縦軸 ②定義・中央値 ③期間</strong> の3点を見るだけで、正しく判断しやすくなります！
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-dark" onclick="resetVisitorSession()">最初からやり直す（次の来場者へ）</button>
+          <button type="button" class="btn btn-ghost" onclick="resetSurveyFormOnly()">続けてもう1件回答する</button>
+          <button type="button" class="btn btn-ghost" onclick="toggleDrawer(true)">集計を確認（係用）</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1198,6 +1429,20 @@
   </div>
 
   <button class="btn btn-ghost" style="width:100%; margin-top:12px; min-height:40px; font-size:13px;" onclick="resetTally()">記録をすべて0にリセット</button>
+
+  <hr style="border:none; border-top:1px solid var(--line); margin:18px 0;" />
+
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+    <h3 style="margin:0; font-size:15px;">アンケート集計</h3>
+    <span class="badge-teal" id="drawer-survey-total">0件</span>
+  </div>
+  <div id="drawer-survey-summary" style="margin-top:10px; font-size:12px; color:var(--ink-sub);">
+    まだアンケート回答はありません。
+  </div>
+  <div style="display:grid; gap:8px; margin-top:12px;">
+    <button class="btn btn-primary" style="width:100%; min-height:40px; font-size:13px;" onclick="exportSurveyCSV()">アンケート結果をCSVで保存</button>
+    <button class="btn btn-ghost" style="width:100%; min-height:38px; font-size:12px;" onclick="clearSurveyData()">アンケート回答をすべて削除</button>
+  </div>
 </aside>
 
 <script>
@@ -1234,6 +1479,7 @@
     leaveSliderReset();
     meanLabReset();
     periodLabReset();
+    resetSurveyFormOnly();
     switchTrap('leave');
     goStep('intro');
   }
@@ -2115,10 +2361,199 @@
   function toggleDrawer(show) {
     document.getElementById('drawer-backdrop').classList.toggle('show', show);
     document.getElementById('drawer').classList.toggle('show', show);
+    if (show) renderSurveySummaryDrawer();
+  }
+
+  /* -----------------------------
+     Survey (Local Storage + CSV)
+  ----------------------------- */
+  const SURVEY_KEY = 'fun_graph_exhibit_survey_v1';
+  let surveyResponses = [];
+
+  function loadSurveyResponses() {
+    try {
+      const raw = localStorage.getItem(SURVEY_KEY);
+      if (raw) surveyResponses = JSON.parse(raw);
+      if (!Array.isArray(surveyResponses)) surveyResponses = [];
+    } catch (_) {
+      surveyResponses = [];
+    }
+    updateSurveyCountUI();
+  }
+
+  function saveSurveyResponses() {
+    try { localStorage.setItem(SURVEY_KEY, JSON.stringify(surveyResponses)); } catch (_) {}
+    updateSurveyCountUI();
+  }
+
+  function updateSurveyCountUI() {
+    const n = surveyResponses.length;
+    const badge = document.getElementById('survey-count-badge');
+    if (badge) badge.textContent = `現在の回答数：${n}件`;
+    const drawerBadge = document.getElementById('drawer-survey-total');
+    if (drawerBadge) drawerBadge.textContent = `${n}件`;
+    const thanksCount = document.getElementById('survey-thanks-count');
+    if (thanksCount) thanksCount.textContent = n;
+  }
+
+  function scrollToSurvey() {
+    const el = document.getElementById('survey-section');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function bindSurveyOptionStyles() {
+    document.querySelectorAll('#exhibit-survey-form .survey-opt input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        if (inp.type === 'radio') {
+          document.querySelectorAll(`#exhibit-survey-form input[name="${inp.name}"]`).forEach(other => {
+            other.closest('.survey-opt').classList.toggle('checked', other.checked);
+          });
+        } else {
+          inp.closest('.survey-opt').classList.toggle('checked', inp.checked);
+        }
+      });
+    });
+  }
+
+  function submitSurvey(e) {
+    e.preventDefault();
+    const errEl = document.getElementById('survey-error');
+    const q1 = document.querySelector('input[name="sq1"]:checked')?.value || '';
+    const q2 = document.querySelector('input[name="sq2"]:checked')?.value || '';
+    const q3 = Array.from(document.querySelectorAll('input[name="sq3"]:checked')).map(el => el.value);
+    const q4 = document.getElementById('sq4-comment').value.trim();
+
+    if (!q1 || !q2 || q3.length === 0) {
+      const missing = [];
+      if (!q1) missing.push('Q1（立場）');
+      if (!q2) missing.push('Q2（一番印象が変わった体験）');
+      if (q3.length === 0) missing.push('Q3（意識したいこと）');
+      errEl.textContent = `必須項目が未選択です：${missing.join('、')}`;
+      errEl.style.display = 'block';
+      return;
+    }
+
+    errEl.style.display = 'none';
+    const record = {
+      timestamp: new Date().toISOString(),
+      q1,
+      q2,
+      q3,
+      q4,
+      logFlash: visitorLog.flashAnswer || '',
+      logLeave: visitorLog.leaveAnswer || '',
+      logMean: visitorLog.meanAnswer || '',
+      logPeriod: visitorLog.periodAnswer || '',
+    };
+    surveyResponses.push(record);
+    saveSurveyResponses();
+
+    // Auto-increment visitor counter in staff tally
+    tally.visitors = (tally.visitors || 0) + 1;
+    syncTallyUI();
+    saveTally();
+
+    document.getElementById('exhibit-survey-form').style.display = 'none';
+    document.getElementById('survey-thanks').classList.add('show');
+    const hasMisconception = q3.includes('企業の数字はあまり信用しないようにする');
+    document.getElementById('survey-followup').style.display = hasMisconception ? 'block' : 'none';
+    renderSurveySummaryDrawer();
+  }
+
+  function resetSurveyFormOnly() {
+    const form = document.getElementById('exhibit-survey-form');
+    if (form) {
+      form.reset();
+      form.style.display = 'block';
+    }
+    document.querySelectorAll('#exhibit-survey-form .survey-opt').forEach(lbl => lbl.classList.remove('checked'));
+    document.getElementById('survey-error').style.display = 'none';
+    document.getElementById('survey-thanks').classList.remove('show');
+    document.getElementById('survey-followup').style.display = 'none';
+  }
+
+  function renderSurveyBars(title, counts, total, warnKey = '') {
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    if (!entries.length) return '';
+    const rows = entries.map(([label, cnt]) => {
+      const pct = total ? Math.round((cnt / total) * 100) : 0;
+      const cls = label === warnKey ? ' warn' : '';
+      return `<div class="survey-bar-row">
+        <div class="survey-bar-head"><span>${escapeHtml(label)}</span><strong>${cnt}件 (${pct}%)</strong></div>
+        <div class="survey-bar-track"><div class="survey-bar-fill${cls}" style="width:${pct}%;"></div></div>
+      </div>`;
+    }).join('');
+    return `<div style="margin-top:12px;"><strong style="font-size:12px; color:var(--ink);">${title}</strong><div class="survey-bar-list">${rows}</div></div>`;
+  }
+
+  function renderSurveySummaryDrawer() {
+    const wrap = document.getElementById('drawer-survey-summary');
+    const n = surveyResponses.length;
+    if (!n) {
+      wrap.innerHTML = 'まだアンケート回答はありません。';
+      return;
+    }
+    const c1 = {}, c2 = {}, c3 = {};
+    surveyResponses.forEach(r => {
+      c1[r.q1] = (c1[r.q1] || 0) + 1;
+      c2[r.q2] = (c2[r.q2] || 0) + 1;
+      (r.q3 || []).forEach(v => { c3[v] = (c3[v] || 0) + 1; });
+    });
+    const comments = surveyResponses.filter(r => r.q4).slice(-5).reverse();
+    const commentsHtml = comments.length
+      ? `<div style="margin-top:12px;"><strong style="font-size:12px; color:var(--ink);">最新の自由記述（最大5件）</strong>${comments.map(r => `<div class="survey-comment-item">${escapeHtml(r.q4)}</div>`).join('')}</div>`
+      : '';
+    wrap.innerHTML =
+      renderSurveyBars('Q1 立場', c1, n) +
+      renderSurveyBars('Q2 一番印象が変わった体験', c2, n) +
+      renderSurveyBars('Q3 意識したいこと（赤＝誤解チェック）', c3, n, '企業の数字はあまり信用しないようにする') +
+      commentsHtml;
+  }
+
+  function exportSurveyCSV() {
+    if (!surveyResponses.length) {
+      alert('まだエクスポートする回答がありません。');
+      return;
+    }
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const header = ['回答日時', 'Q1_立場', 'Q2_一番印象が変わった体験', 'Q3_意識したいこと', 'Q4_一言感想', 'ログ_3秒チェック', 'ログ_育休', 'ログ_平均年収', 'ログ_期間'];
+    const lines = [header.map(esc).join(',')];
+    surveyResponses.forEach(r => {
+      lines.push([
+        r.timestamp,
+        r.q1,
+        r.q2,
+        (r.q3 || []).join(' / '),
+        r.q4,
+        r.logFlash,
+        r.logLeave,
+        r.logMean,
+        r.logPeriod,
+      ].map(esc).join(','));
+    });
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `survey_results_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function clearSurveyData() {
+    if (!confirm('保存されているアンケート回答をすべて削除しますか？')) return;
+    surveyResponses = [];
+    saveSurveyResponses();
+    renderSurveySummaryDrawer();
   }
 
   // Initialize
   loadTally();
+  loadSurveyResponses();
+  bindSurveyOptionStyles();
   selectFlashQuestion('salary');
   buildDataInputs();
   renderBuilder();
